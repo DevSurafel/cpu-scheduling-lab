@@ -1,403 +1,280 @@
-# Operating System CPU Scheduling Algorithms Simulator
+# OS Scheduling Simulator
 
-[![Java](https://img.shields.io/badge/Java-8%2B-orange.svg)](https://www.oracle.com/java/)
-[![JavaFX](https://img.shields.io/badge/JavaFX-UI-blue.svg)](https://openjfx.io/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+**Watch CPU scheduling algorithms run step by step, then compare them with exact, tested numbers.**
 
-An interactive educational tool for visualizing and understanding CPU scheduling algorithms used in Operating Systems. This project provides both a command-line interface for algorithm testing and a rich JavaFX-based GUI for educational demonstrations.
+[![CI](https://github.com/DevSurafel/OS-SCHEDULING-SIMULATOR/actions/workflows/ci.yml/badge.svg)](https://github.com/DevSurafel/OS-SCHEDULING-SIMULATOR/actions/workflows/ci.yml)
+![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk&logoColor=white)
+![JavaFX](https://img.shields.io/badge/JavaFX-11-blue)
+![JFoenix](https://img.shields.io/badge/UI-JFoenix-4a90e2)
+![Maven](https://img.shields.io/badge/build-Maven-C71A36?logo=apachemaven&logoColor=white)
+![JUnit 5](https://img.shields.io/badge/tests-JUnit%205-25A162?logo=junit5&logoColor=white)
 
-## 📋 Table of Contents
+An educational Operating Systems project with two parts:
 
-- [Features](#features)
-- [Implemented Algorithms](#implemented-algorithms)
-- [Project Structure](#project-structure)
-- [Prerequisites](#prerequisites)
-- [Installation & Setup](#installation--setup)
-- [Usage](#usage)
-- [Architecture](#architecture)
-- [Screenshots](#screenshots)
-- [Performance Metrics](#performance-metrics)
-- [Contributing](#contributing)
-- [Authors](#authors)
-- [Acknowledgments](#acknowledgments)
+- **`os-scheduler-ui`**: a JavaFX desktop app that generates a random job stream (CPU and I/O bursts) and animates the job queue, ready queue and device queue one time unit at a time.
+- **`os-scheduler-core`**: the same simulators as a console program, plus a new deterministic comparison engine and CLI that prints Gantt charts and metrics for a job list you provide, backed by JUnit tests built from hand-worked textbook examples.
 
-## ✨ Features
-
-### Educational Visualization
-- **Real-time Queue Visualization**: Watch job queue, device queue, and ready queue evolve over time
-- **Step-by-Step Execution**: Move through the simulation one time unit at a time
-- **Jump to Changes**: Skip directly to the next significant state change
-- **Animation Mode**: Automated playback with adjustable speed controls
-- **Comprehensive Logging**: Track all state changes and events in dedicated log windows
-
-### Process Management
-- **Custom Job Generation**: Configure all parameters for job stream generation:
-  - Number of processes
-  - Degree of multiprogramming
-  - Burst count per process
-  - CPU and I/O burst time ranges
-  - Process priority levels
-  - Arrival time distribution
-  - Context switch overhead
-  - Exponential averaging parameters (τ and α)
-
-### Performance Analytics
-- **Real-time Metrics**:
-  - CPU Utilization
-  - System Throughput
-  - Average Turnaround Time
-  - Average Waiting Time
-- **Per-Process Statistics**: View waiting and turnaround times for individual processes
-- **Progress Tracking**: 
-  - Current burst progress bar
-  - Overall process completion indicator
-
-## 🔄 Implemented Algorithms
-
-The simulator supports six major CPU scheduling algorithms:
-
-1. **First-Come, First-Served (FCFS)**
-   - Non-preemptive
-   - Processes executed in arrival order
-   - Simple but can cause convoy effect
-
-2. **Shortest Job First (SJF)**
-   - Non-preemptive
-   - Selects process with shortest CPU burst
-   - Optimal for minimizing average waiting time
-
-3. **Shortest Remaining Time First (SRTF)**
-   - Preemptive version of SJF
-   - Can preempt currently running process
-   - Requires knowledge of remaining burst time
-
-4. **Priority Scheduling**
-   - Supports both preemptive and non-preemptive modes
-   - Lower priority number = higher priority
-   - Risk of starvation for low-priority processes
-
-5. **Round Robin (RR)**
-   - Preemptive with time quantum
-   - Fair allocation of CPU time
-   - Performance depends on time quantum selection
-
-6. **Exponential Averaging (Predicted SJF)**
-   - Uses exponential averaging to predict next CPU burst
-   - Formula: τₙ₊₁ = α × tₙ + (1 - α) × τₙ
-   - Balances history and recent behavior
-
-## 📁 Project Structure
-
-```
-operating-system-scheduling/
-│
-├── os-scheduler-ui/              # JavaFX GUI Application
-│   ├── src/
-│   │   └── application/
-│   │       ├── Main.java                    # Application entry point
-│   │       ├── Process.java                 # Process model
-│   │       ├── Burst.java                   # CPU/IO burst representation
-│   │       ├── initialStateController.java  # Job generation controller
-│   │       ├── MainSceneController.java     # Main simulation controller
-│   │       ├── GenerateSceneController.java # Configuration controller
-│   │       ├── PickAlgo.java               # Algorithm selection
-│   │       │
-│   │       ├── FirstComeFirstServed.java   # FCFS implementation
-│   │       ├── ShortestJobFirst.java       # SJF implementation
-│   │       ├── ShortestRemainingTimeFirst.java # SRTF implementation
-│   │       ├── Priority.java               # Priority scheduling
-│   │       ├── RoundRobin.java            # Round Robin
-│   │       ├── ExponentialAveraging.java  # Predicted SJF
-│   │       │
-│   │       ├── SortByArrivalTime.java     # Comparators
-│   │       ├── SortByPriority.java
-│   │       ├── SortByShortestCPUBurst.java
-│   │       ├── SortByExpAveraging.java
-│   │       │
-│   │       ├── FXMLfile.fxml              # FXML layouts
-│   │       ├── GenerateScene.fxml
-│   │       ├── MainScene.fxml
-│   │       ├── initialState.fxml
-│   │       └── application.css            # Styling
-│   │
-│   ├── bin/                      # Compiled classes
-│   ├── build.fxbuild            # JavaFX build configuration
-│   └── .classpath               # Eclipse classpath
-│
-├── os-scheduler-core/           # Command-line version (for testing)
-│   ├── src/
-│   │   ├── Main.java
-│   │   ├── Process.java
-│   │   ├── Burst.java
-│   │   ├── FirstComeFirstServed.java
-│   │   ├── ShortestJobFirst.java
-│   │   ├── ShortestRemainingTimeFirst.java
-│   │   ├── Priority.java
-│   │   ├── RoundRobin.java
-│   │   ├── ExponentialAveraging.java
-│   │   └── Sort*.java           # Comparator classes
-│   │
-│   └── bin/                     # Compiled classes
-│
-├── screenshots/                 # Application screenshots
-│   ├── initialScreen.PNG
-│   ├── generatingJobs.PNG
-│   ├── pickingAnAlgo.PNG
-│   └── screenshotInAnimatingMode.PNG
-│
-├── docs/
-│   └── project-report.pdf       # Detailed project documentation
-│
-├── .env.example                 # Environment configuration template
-└── README.md                    # This file
-```
-
-## 🔧 Prerequisites
-
-- **Java Development Kit (JDK)**: Version 8 or higher
-- **JavaFX SDK**: Bundled with JDK 8, separate for JDK 11+
-- **JFoenix Library**: Version 8.0.1 or higher (for Material Design UI components)
-- **IDE** (Recommended): 
-  - Eclipse with e(fx)clipse plugin
-  - IntelliJ IDEA with JavaFX support
-  - NetBeans with JavaFX
-
-## 🚀 Installation & Setup
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/yourusername/os-scheduling-simulator.git
-cd os-scheduling-simulator
-```
-
-### 2. Install JFoenix Library
-
-Download JFoenix JAR files:
-- [JFoenix 8.0.1](https://github.com/sshahine/JFoenix/releases)
-- [JFoenix 9.0.1](https://github.com/sshahine/JFoenix/releases) (optional, for newer features)
-
-### 3. Configure IDE
-
-#### For Eclipse:
-
-1. Import the project: `File → Import → Existing Projects into Workspace`
-2. Add JFoenix to build path:
-   - Right-click project → `Build Path → Configure Build Path`
-   - `Libraries → Add External JARs`
-   - Select downloaded JFoenix JAR files
-3. Ensure JavaFX is configured (automatic for JDK 8)
-
-#### For IntelliJ IDEA:
-
-1. Open the `os-scheduler-ui` folder as a project
-2. Add JFoenix libraries:
-   - `File → Project Structure → Libraries → +`
-   - Select JFoenix JAR files
-3. Configure JavaFX if using JDK 11+:
-   - Add VM options: `--module-path /path/to/javafx-sdk/lib --add-modules javafx.controls,javafx.fxml`
-
-### 4. Build and Run
-
-#### GUI Version:
-```bash
-cd os-scheduler-ui
-javac -d bin src/application/*.java
-java -cp bin application.Main
-```
-
-#### CLI Version:
-```bash
-cd os-scheduler-core
-javac -d bin src/*.java
-java -cp bin Main
-```
-
-## 📖 Usage
-
-### Starting the Application
-
-1. **Launch the Application**: Run `Main.java` from the `os-scheduler-ui` project
-2. **Configure Job Stream**: 
-   - Set the number of processes
-   - Define arrival time range
-   - Configure CPU and I/O burst parameters
-   - Set multiprogramming degree
-   - Adjust context switch overhead
-   - Generate the job stream
-
-3. **Select Algorithm**: Choose one of the six scheduling algorithms
-
-4. **Run Simulation**:
-   - **Next Step**: Advance one time unit
-   - **Next Change**: Jump to next state transition
-   - **Animate**: Auto-play with speed slider control
-   - **Pause**: Freeze simulation to analyze current state
-
-5. **Analyze Results**:
-   - Monitor queue states in real-time
-   - Check performance metrics panel
-   - Review log window for detailed events
-   - Examine per-process statistics
-
-### Example Workflow
-
-```
-1. Generate 10 processes with:
-   - Arrival time: 0-20
-   - CPU bursts: 3-15 time units
-   - I/O bursts: 2-10 time units
-   - 3 bursts per process
-   - Multiprogramming degree: 3
-
-2. Run Round Robin with quantum = 4
-
-3. Compare with FCFS on same job set
-
-4. Analyze differences in:
-   - Average waiting time
-   - Turnaround time
-   - CPU utilization
-```
-
-## 🏗️ Architecture
-
-### Core Components
-
-#### Process Model
-```java
-class Process {
-    int processId;
-    int arrivalTime;
-    int priority;
-    ArrayList<Burst> bursts;
-    int currentBurstIndex;
-    // Statistics
-    int waitingTime;
-    int turnaroundTime;
-}
-```
-
-#### Burst Model
-```java
-class Burst {
-    boolean type;        // true = CPU, false = I/O
-    int timeNeeded;      // Total burst time
-    int timeWorked;      // Time already processed
-}
-```
-
-#### Scheduling Interface
-Each algorithm implements a common interface for:
-- Process admission control
-- Ready queue management
-- Process selection logic
-- Context switching
-- Statistics tracking
-
-### Algorithm Flow
-
-```
-1. Process Arrival → Job Queue
-2. Admission Control (multiprogramming check)
-3. Job Queue → Ready Queue (for new process) or Device Queue (for I/O)
-4. Scheduler selects process from Ready Queue
-5. Process executes (with preemption logic if applicable)
-6. Burst completion → Next burst or termination
-7. Update statistics and queues
-8. Repeat from step 2
-```
-
-## 📊 Performance Metrics
-
-The simulator calculates and displays:
-
-### CPU Utilization
-```
-CPU Utilization = (Total CPU Busy Time / Total Elapsed Time) × 100%
-```
-
-### Throughput
-```
-Throughput = Number of Completed Processes / Total Time
-```
-
-### Turnaround Time
-```
-Turnaround Time = Completion Time - Arrival Time
-Average Turnaround = Σ(Turnaround Times) / Number of Processes
-```
-
-### Waiting Time
-```
-Waiting Time = Turnaround Time - Total Burst Time
-Average Waiting = Σ(Waiting Times) / Number of Processes
-```
-
-## 🖼️ Screenshots
-
-### Initial Configuration Screen
-![Initial Screen](screenshots/initialScreen.PNG)
-*Configure job generation parameters*
-
-### Job Generation
-![Job Generation](screenshots/generatingJobs.PNG)
-*View generated process stream with bursts*
-
-### Algorithm Selection
-![Algorithm Selection](screenshots/pickingAnAlgo.PNG)
-*Choose from six scheduling algorithms*
-
-### Live Simulation
-![Animation Mode](screenshots/screenshotInAnimatingMode.PNG)
-*Real-time visualization with metrics and queue states*
-
-## 🤝 Contributing
-
-Contributions are welcome! Here's how you can help:
-
-1. **Fork the repository**
-2. **Create a feature branch**: `git checkout -b feature/AmazingFeature`
-3. **Commit changes**: `git commit -m 'Add AmazingFeature'`
-4. **Push to branch**: `git push origin feature/AmazingFeature`
-5. **Open a Pull Request**
-
-### Ideas for Contribution
-- Add more scheduling algorithms (e.g., Multilevel Queue, Multilevel Feedback Queue)
-- Implement real-time scheduling algorithms
-- Add export functionality for metrics (CSV, charts)
-- Create algorithm comparison mode
-- Add internationalization support
-- Improve UI/UX with modern Material Design components
-
-## 🙏 Acknowledgments
-
-- **JFoenix Community** - For the beautiful Material Design JavaFX library
-- **Operating Systems Concepts** by Silberschatz, Galvin, and Gagne - Theoretical foundation
-
-
-## 📚 Additional Resources
-
-- [Project Report](docs/project-report.pdf) - Detailed technical documentation
-- [JavaFX Documentation](https://openjfx.io/)
-- [JFoenix GitHub](https://github.com/sshahine/JFoenix)
-- [OS Scheduling Algorithms Theory](https://www.geeksforgeeks.org/cpu-scheduling-in-operating-systems/)
-
-## 🐛 Known Issues
-
-- Time complexity may increase with large numbers of processes (>1000)
-- UI may lag during animation with very small time quanta
-- Context switch overhead visualization could be more detailed
+> This repository is based on [OperatingSystemScheduling](https://github.com/AhmadYahya97/OperatingSystemScheduling) by Ahmad Yahya and Hamed Hijazi. See [Acknowledgements](#acknowledgements) and [What's new in this version](#whats-new-in-this-version).
 
 ---
 
-**Note**: This is an educational project designed for learning Operating System concepts. For production systems, use OS-native schedulers and consider additional factors like thread scheduling, real-time constraints, and hardware-specific optimizations.
+## Table of contents
 
-## 📞 Support
+- [Features](#features)
+- [Algorithms](#algorithms)
+- [How it works](#how-it-works)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [Usage](#usage)
+- [Project structure](#project-structure)
+- [Tests](#tests)
+- [What's new in this version](#whats-new-in-this-version)
+- [Roadmap](#roadmap)
+- [Acknowledgements](#acknowledgements)
+- [License](#license)
+- [Author](#author)
 
-For questions or issues:
-- Open an issue on GitHub
-- Contact the authors via GitHub profiles
-- Check the project report for detailed explanations
+## Features
 
-**Star ⭐ this repository if you found it helpful!**
+**Visual simulator (JavaFX)**
+- Job stream generator: number of jobs, degree of multiprogramming, bursts per job, CPU and I/O burst ranges, priority range, arrival range, context switch time, and τ / α for exponential averaging
+- Live job, ready and device queues, with **Next step**, **Next change** and **Animate** (speed slider) controls
+- Log and Changes windows that record every event
+- Running totals for CPU utilization, throughput, turnaround and waiting time, plus per-job values and progress bars
+
+**Comparison engine and CLI (new)**
+- Runs FCFS, SJF, SRTF, Priority (non-preemptive and preemptive) and Round Robin on a CSV job list
+- Optional context switch cost and configurable time quantum
+- ASCII Gantt chart, per-job completion / turnaround / waiting / response times, CPU utilization, throughput and context switch count
+- Side-by-side comparison table that names the algorithm with the lowest average waiting time
+- CSV export of every result for spreadsheets or plots
+
+## Algorithms
+
+| Algorithm | Preemptive | Visual simulator | Comparison engine |
+|---|:---:|:---:|:---:|
+| First-Come, First-Served (FCFS) | No | Yes | Yes |
+| Shortest Job First (SJF) | No | Yes | Yes |
+| Shortest Remaining Time First (SRTF) | Yes | Yes | Yes |
+| Priority (lower number = higher priority) | Yes in the simulator, both modes in the engine | Yes | Yes |
+| Round Robin (RR) | Yes | Yes | Yes |
+| Exponential averaging (predicted SJF) | Yes | Yes | No |
+
+Exponential averaging orders the ready queue by the predicted next CPU burst and updates the prediction after every CPU burst with
+
+```
+τ(n+1) = α · t(n) + (1 − α) · τ(n)
+```
+
+where `t(n)` is the length of the burst that just finished.
+
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph UI["os-scheduler-ui (JavaFX)"]
+        G[Generate job stream] --> P[Pick algorithm]
+        P --> S[Time-unit simulator<br/>job / ready / device queues]
+        S --> V[Queues, logs, metrics,<br/>progress bars]
+    end
+    subgraph Core["os-scheduler-core"]
+        M[Main: interactive console] --> L[Original simulators<br/>with I/O bursts]
+        C[CSV job file] --> E[scheduler.Scheduler<br/>deterministic engine]
+        E --> R[Report: Gantt, tables, CSV]
+        CLI[scheduler.CompareCli] --> E
+    end
+```
+
+**Visual simulator.** Each algorithm class keeps a job queue (sorted by arrival), a ready queue (ordered by the policy) and a device list (unlimited I/O devices). Every time unit it admits arrivals up to the degree of multiprogramming, picks or preempts the running job, advances CPU and I/O bursts, and records statistics.
+
+**Comparison engine.** `scheduler.Scheduler` simulates CPU-only jobs one time unit at a time with documented, deterministic rules:
+
+- ties are broken by arrival time, then by input order
+- preemptive policies only preempt for a strictly better job
+- in Round Robin, jobs arriving at time `t` join the queue before a job whose quantum expires at `t`
+- a context switch is charged when the CPU goes straight from one job to a different job (not on the first dispatch and not after idle time)
+
+## Tech stack
+
+- Java 17 for the core (the UI compiles for Java 11+)
+- JavaFX 11 with [JFoenix](https://github.com/sshahine/JFoenix) 9.0.10 material components
+- Maven builds, JUnit 5 tests, GitHub Actions CI
+
+## Getting started
+
+Requirements: JDK 17 or newer and Maven 3.8+. No environment variables or secrets are needed.
+
+```bash
+git clone https://github.com/DevSurafel/OS-SCHEDULING-SIMULATOR.git
+cd OS-SCHEDULING-SIMULATOR
+```
+
+### Run the visual simulator
+
+```bash
+cd os-scheduler-ui
+mvn compile exec:exec
+```
+
+Maven downloads JavaFX and JFoenix for your platform. The run configuration adds `--add-opens java.base/java.lang.reflect=ALL-UNNAMED`, which JFoenix needs on modern JDKs. To run from an IDE, use `application.Launcher` as the main class with the same VM option.
+
+### Build the core and run the tests
+
+```bash
+cd os-scheduler-core
+mvn verify
+```
+
+## Usage
+
+### Compare algorithms on your own jobs
+
+Write a CSV file (`priority` is optional, `#` starts a comment):
+
+```csv
+id,arrival,burst,priority
+P1,0,8,3
+P2,1,4,1
+P3,2,9,4
+P4,3,5,2
+```
+
+Then run:
+
+```bash
+cd os-scheduler-core
+mvn -q package -DskipTests
+java -jar target/os-scheduler-core-1.1.0.jar --input examples/jobs.csv --quantum 4
+```
+
+Output for SRTF (taken from a real run on `examples/jobs.csv`):
+
+```
+=== Shortest Remaining Time First ===
+| P1 | P2 | P4 | P1 | P3 |
+0    1    5   10   17   26
+
+Job      Arrival Burst Priority Completion Turnaround Waiting Response
+P1             0     8        3         17         17       9        0
+P2             1     4        1          5          4       0        0
+P3             2     9        4         26         24      15       15
+P4             3     5        2         10          7       2        2
+Average turnaround 13.00 | waiting 6.50 | response 4.25
+CPU utilization 100.0% | throughput 0.154 jobs/unit | makespan 26 | context switches 0
+```
+
+And the comparison table with `--summary`:
+
+```
+Algorithm                               Avg turn. Avg wait Avg resp.   CPU %  Makespan
+First-Come, First-Served                    15.25     8.75      8.75   100.0        26
+Shortest Job First (non-preemptive)         14.25     7.75      7.75   100.0        26
+Shortest Remaining Time First               13.00     6.50      4.25   100.0        26
+Priority (non-preemptive)                   14.25     7.75      7.75   100.0        26
+Priority (preemptive)                       13.00     6.50      4.25   100.0        26
+Round Robin (q=4)                           18.25    11.75      4.50   100.0        26
+Lowest average waiting time: Shortest Remaining Time First
+```
+
+| Option | Meaning |
+|---|---|
+| `--input, -i <file>` | CSV with `id,arrival,burst[,priority]` (required) |
+| `--algo, -a <list>` | `all` (default) or a comma list of `fcfs, sjf, srtf, priority, priority-preemptive (pp), rr` |
+| `--quantum, -q <n>` | Round Robin time quantum (default 4) |
+| `--context-switch, -c <n>` | context switch cost in time units (default 0) |
+| `--csv <file>` | also write per-job results as CSV |
+| `--summary` | print only the comparison table |
+
+### Interactive console simulator
+
+```bash
+cd os-scheduler-core
+mvn -q compile
+java -cp target/classes Main
+```
+
+It asks for the generator parameters (validated), prints the generated jobs, then lets you pick the algorithm to run and logs every burst completion.
+
+## Project structure
+
+```
+OS-SCHEDULING-SIMULATOR/
+├── os-scheduler-ui/                 JavaFX visual simulator
+│   ├── pom.xml
+│   └── src/application/
+│       ├── Launcher.java            entry point for JDK 11+ (new)
+│       ├── Main.java                JavaFX application
+│       ├── *Controller.java         scene controllers
+│       ├── FirstComeFirstServed.java, ShortestJobFirst.java, ShortestRemainingTimeFirst.java,
+│       │   Priority.java, RoundRobin.java, ExponentialAveraging.java
+│       ├── Process.java, Burst.java, SortBy*.java
+│       └── *.fxml, application.css
+├── os-scheduler-core/               console version and comparison engine
+│   ├── pom.xml
+│   ├── examples/jobs.csv
+│   ├── src/                         original console simulators (default package)
+│   ├── src/scheduler/               Job, Scheduler, ScheduleResult, Report, JobFile, CompareCli (new)
+│   └── test/                        JUnit 5 tests (new)
+├── screenshots/                     screenshots of the visual simulator
+├── docs/project-report.pdf          original project report
+└── .github/workflows/ci.yml         build and test on every push
+```
+
+## Tests
+
+`mvn verify` in `os-scheduler-core` runs 33 JUnit 5 tests:
+
+- **`SchedulerTest`**: hand-worked examples, including the classic textbook cases (FCFS convoy effect, average wait 17; SJF, 7; SRTF, 6.5; non-preemptive priority, 8.2; RR with q = 4, 17/3), idle CPU time, context switches in FCFS and RR, tie handling and input validation
+- **`CliTest`**: CSV parsing and error messages, Gantt chart alignment, comparison output and CSV export
+- **`LegacyAlgorithmsTest`**: runs the original time-unit simulators on the same examples and checks the completion times they log, including I/O bursts, the context switch fix and the τ update
+
+## Screenshots
+
+### Initial screen
+![Initial screen](screenshots/initialScreen.PNG)
+
+### Generating a job stream
+![Generating jobs](screenshots/generatingJobs.PNG)
+
+### Picking an algorithm
+![Picking an algorithm](screenshots/pickingAnAlgo.PNG)
+
+### Animation mode
+![Animation mode](screenshots/screenshotInAnimatingMode.PNG)
+
+## What's new in this version
+
+Compared with the [original project](https://github.com/AhmadYahya97/OperatingSystemScheduling):
+
+- **New comparison engine** (`os-scheduler-core/src/scheduler`): deterministic FCFS, SJF, SRTF, non-preemptive and preemptive Priority, and Round Robin with context switch cost, Gantt charts, response time and CSV export
+- **New CLI** `scheduler.CompareCli` for comparing algorithms on any job file
+- **33 unit tests** and a GitHub Actions workflow
+- **Maven builds** for both modules, and the UI now runs on current JDKs (JavaFX 11 + JFoenix 9.0.10 with a `Launcher` class) instead of needing Eclipse with local JAR paths
+- **Bug fixes**
+  - console FCFS: the context switch time did not advance the clock, so it had no effect; it now costs real time and counts as idle CPU
+  - exponential averaging (console and UI): the ready queue was ordered using the real remaining burst and the weights of α were swapped; it now orders by the prediction τ and updates it with the textbook formula
+  - UI `listItems`: integer division kept the progress value at 0 or 1
+- **Console `Main`**: validates input and lets you choose the algorithm (before, it always ran exponential averaging)
+- Removed debug output and committed `.class` files, added `.gitignore`
+
+## Roadmap
+
+- Multilevel queue and multilevel feedback queue
+- Show the engine's Gantt chart inside the JavaFX app
+- I/O bursts in the comparison engine
+
+## Acknowledgements
+
+- The visual simulator, the console simulators, the screenshots and `docs/project-report.pdf` come from **[OperatingSystemScheduling](https://github.com/AhmadYahya97/OperatingSystemScheduling)** by **[Ahmad Yahya](https://github.com/AhmadYahya97)** and **[Hamed Hijazi](https://github.com/hamed3)**, written for the Operating Systems course of Prof. Adnan Yahya at Birzeit University (2019).
+- [JFoenix](https://github.com/sshahine/JFoenix) for the material design JavaFX components.
+- Silberschatz, Galvin and Gagne, *Operating System Concepts*, for the textbook examples used in the tests.
+
+## License
+
+The original project does not include a license file, so its code is under the default copyright of its authors. No license is granted for that code here. The additions in this version are by Surafel Diriba.
+
+## Author
+
+**Surafel Diriba** (maintainer of this version)
+- GitHub: [DevSurafel](https://github.com/DevSurafel)
+- Portfolio: [devsurafel.github.io](https://devsurafel.github.io)
