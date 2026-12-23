@@ -2,7 +2,7 @@
 
 **Watch CPU scheduling algorithms run step by step, then compare them with exact, tested numbers.**
 
-[![CI](https://github.com/DevSurafel/OS-SCHEDULING-SIMULATOR/actions/workflows/ci.yml/badge.svg)](https://github.com/DevSurafel/OS-SCHEDULING-SIMULATOR/actions/workflows/ci.yml)
+[![CI](https://github.com/DevSurafel/cpu-scheduling-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/DevSurafel/cpu-scheduling-lab/actions/workflows/ci.yml)
 ![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk&logoColor=white)
 ![JavaFX](https://img.shields.io/badge/JavaFX-11-blue)
 ![JFoenix](https://img.shields.io/badge/UI-JFoenix-4a90e2)
@@ -105,8 +105,8 @@ flowchart LR
 Requirements: JDK 17 or newer and Maven 3.8+. No environment variables or secrets are needed.
 
 ```bash
-git clone https://github.com/DevSurafel/OS-SCHEDULING-SIMULATOR.git
-cd OS-SCHEDULING-SIMULATOR
+git clone https://github.com/DevSurafel/cpu-scheduling-lab.git
+cd cpu-scheduling-lab
 ```
 
 ### Run the visual simulator
@@ -198,7 +198,7 @@ It asks for the generator parameters (validated), prints the generated jobs, the
 ## Project structure
 
 ```
-OS-SCHEDULING-SIMULATOR/
+cpu-scheduling-lab/
 ├── os-scheduler-ui/                 JavaFX visual simulator
 │   ├── pom.xml
 │   └── src/application/
