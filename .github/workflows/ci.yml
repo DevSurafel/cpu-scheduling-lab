@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Core - compile and run unit tests
+        run: mvn -B -f os-scheduler-core/pom.xml verify
+      - name: Core - sample comparison run
+        run: java -cp os-scheduler-core/target/classes scheduler.CompareCli --input os-scheduler-core/examples/jobs.csv --summary
+      - name: UI - compile
+        run: mvn -B -f os-scheduler-ui/pom.xml compile
