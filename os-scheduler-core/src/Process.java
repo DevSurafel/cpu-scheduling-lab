@@ -38,9 +38,11 @@ public class Process implements Cloneable {
 		if (content[currentBurst].timeNeeded != 0 && content[currentBurst].type) {
 			content[currentBurst].applyWork(1);
 			if (content[currentBurst].timeNeeded == 0) {
+				// length of the CPU burst that just finished (t_n)
+				int finishedBurst = content[currentBurst].timeWorked;
 				currentBurst++;
 				if (currentBurst < content.length && !content[currentBurst].type) {
-					updateTau();
+					updateTau(finishedBurst);
 				}
 			}
 		}
@@ -57,33 +59,33 @@ public class Process implements Cloneable {
 	}
 
 	public int getTimeOfCurrentCPUBurst() {
-		System.out.println("Accessed ! " + pID);
 
 		// check it later for changes
 
 		int sum = 0;
 		temp = currentBurst;
-		System.out.println("temp calculated");
 		while (temp < content.length && content[temp].type) {
 			sum += content[temp].timeNeeded;
 			temp++;
 		}
-		System.out.println(pID);
-		System.out.println("sum = " + sum);
 		holder = sum;
 		return sum;
 	}
 
+	/**
+	 * Predicted length of the next CPU burst (tau). The ready queue of the
+	 * exponential-averaging scheduler is ordered by this prediction, not by the
+	 * real (unknown in practice) burst length.
+	 */
 	public double getExpAveraging() {
-		System.out.println("Accessed !(exp) " + pID);
-
-		return tau * alpha + (1 - alpha) * getTimeOfCurrentCPUBurst();
+		return tau;
 	}
 
-	public void updateTau() {
-		System.out.println("holder : " + holder);
-		tau = tau * alpha + (1 - alpha) * holder;
-		System.out.println("this is tau wowah :: " + pID + "::::" + tau);
+	/**
+	 * Exponential averaging: tau(n+1) = alpha * t(n) + (1 - alpha) * tau(n).
+	 */
+	public void updateTau(int lastBurst) {
+		tau = alpha * lastBurst + (1 - alpha) * tau;
 	}
 
 	public void incrementBurst() {
@@ -91,7 +93,7 @@ public class Process implements Cloneable {
 	}
 
 	public String toString() {
-		return arrivalTime + " :: " + arrivalTime;
+		return "P" + pID + " (arrival " + arrivalTime + ", priority " + priority + ")";
 	}
 
 	protected Object clone() throws CloneNotSupportedException {

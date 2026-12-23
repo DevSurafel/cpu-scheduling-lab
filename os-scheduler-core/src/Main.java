@@ -60,6 +60,13 @@ public class Main {
 
 		boolean randomType = type == 0 ? true : false;
 
+		String problem = validateInput(context, numberOfTotalProcesses, degreeOfMP, numberOfBursts, minCPU, maxCPU,
+				minIO, maxIO, minPriority, maxPriority, minArrival, maxArrival, alpha);
+		if (problem != null) {
+			System.out.println("Invalid input: " + problem);
+			return;
+		}
+
 		// declaring the jobQueue
 		Queue<Process> jobQueue = new PriorityQueue<Process>(numberOfTotalProcesses, new SortByArraivalTime());
 
@@ -130,7 +137,6 @@ public class Main {
 		ExponentialAveraging expAveraging = new ExponentialAveraging(jobQueueInst6,
 				new PriorityQueue<Process>(numberOfTotalProcesses, new SortByExpAveraging()), new LinkedList<Process>(),
 				degreeOfMP, alpha, context);
-		// ... (here goes the other 4 algorithms.)
 		// --------------------------------------------
 
 		System.out.println("Your processes status are like this before performing any algorithm : ");
@@ -141,12 +147,66 @@ public class Main {
 					+ "\tBursts : " + returnBursts(p));
 		}
 
-		System.out.println("Press enter to perform expAveraging: ");
-		scan.nextLine();
-		scan.nextLine();
-		// FCFSObject.applyFCFS();
-		expAveraging.applyExpAverage();
+		System.out.println("Pick an algorithm to run on this job stream:");
+		System.out.println("(1) FCFS  (2) SJF  (3) SRTF  (4) Priority (preemptive)  (5) Round Robin  (6) Exponential averaging");
+		int choice = scan.nextInt();
 
+		switch (choice) {
+		case 1:
+			FCFSObject.applyFCFS();
+			break;
+		case 2:
+			SJFObject.applySJF();
+			break;
+		case 3:
+			SRJFObject.applySRJF();
+			break;
+		case 4:
+			priority.applyPriority();
+			break;
+		case 5:
+			System.out.println("enter the time quantum: ");
+			int quantum = scan.nextInt();
+			if (quantum <= 0) {
+				System.out.println("The time quantum must be a positive integer.");
+				return;
+			}
+			RR.applyRR(quantum);
+			break;
+		case 6:
+			expAveraging.applyExpAverage();
+			break;
+		default:
+			System.out.println("Unknown option: " + choice);
+		}
+
+	}
+
+	/**
+	 * Checks the generator parameters and returns a description of the first
+	 * problem found, or null when everything is valid.
+	 */
+	static String validateInput(int context, int processes, int degreeOfMP, int bursts, int minCPU, int maxCPU,
+			int minIO, int maxIO, int minPriority, int maxPriority, int minArrival, int maxArrival, double alpha) {
+		if (context < 0)
+			return "the context switch time cannot be negative";
+		if (processes <= 0)
+			return "the number of processes must be positive";
+		if (degreeOfMP <= 0)
+			return "the degree of multiprogramming must be positive";
+		if (bursts < 1)
+			return "each process needs at least one burst";
+		if (minCPU < 1 || minCPU > maxCPU)
+			return "the CPU burst range must satisfy 1 <= min <= max";
+		if (minIO < 1 || minIO > maxIO)
+			return "the IO burst range must satisfy 1 <= min <= max";
+		if (minPriority > maxPriority)
+			return "the minimum priority is larger than the maximum";
+		if (minArrival < 0 || minArrival > maxArrival)
+			return "the arrival range must satisfy 0 <= min <= max";
+		if (alpha < 0 || alpha > 1)
+			return "alpha must be between 0 and 1";
+		return null;
 	}
 
 	public static String returnBursts(Process p) {

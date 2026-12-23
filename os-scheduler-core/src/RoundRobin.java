@@ -148,7 +148,7 @@ public class RoundRobin {
 			}
 
 			else if (runningState != null && (timeQCounter) % timeQuantum == 0 && timeQCounter != 0) {
-				System.out.println("some changes will happen :D :D:D :D:D:D:D:DD llil rawwr");
+				System.out.println("At time unit : " + currentTime + "  ||   process (" + runningState.pID + ")  preempted");
 				prevRunningState = runningState;
 				displayInfo = true;
 

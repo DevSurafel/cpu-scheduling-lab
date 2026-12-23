@@ -9,6 +9,8 @@ public class listItems {
 	public listItems(Process proc,JFXProgressBar prog) {
 		this.prog = prog;
 		this.proc = proc;
-		prog.setProgress(proc.getCurrentBurst().timeWorked/proc.getCurrentBurst().timeNeeded);
+		Burst b = proc.getCurrentBurst();
+		int total = b.timeWorked + b.timeNeeded; // timeNeeded is the remaining time
+		prog.setProgress(total == 0 ? 1.0 : b.timeWorked / (double) total);
 	}
 }

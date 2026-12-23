@@ -137,7 +137,7 @@ public class ShortestRemainingTimeFirst {
 
 			if (!readyQueue.isEmpty() && runningState != null
 					&& readyQueue.peek().getTimeOfCurrentCPUBurst() < runningState.getTimeOfCurrentCPUBurst()) {
-				System.out.println("some changes will happened :D :D:D :D:D:D:D:DD llil rawwr");
+				System.out.println("At time unit : " + currentTime + "  ||   process (" + runningState.pID + ")  preempted");
 				prevRunningState = runningState;
 				displayInfo = true;
 

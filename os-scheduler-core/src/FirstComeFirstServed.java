@@ -107,6 +107,10 @@ public class FirstComeFirstServed {
 						prevRunningState = runningState;
 
 						for (int j = 0; j < contix; j++) {
+							// a context switch costs real CPU time: advance the clock
+							// (the CPU does no useful work while switching)
+							currentTime++;
+							timeRunningStateIsNotWorking++;
 
 							temp = 0;
 							for (int i = 0; i < capicity; i++) {
