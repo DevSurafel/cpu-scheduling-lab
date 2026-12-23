@@ -1,4 +1,4 @@
-# OS Scheduling Simulator
+# CPU Scheduling Lab
 
 **Watch CPU scheduling algorithms run step by step, then compare them with exact, tested numbers.**
 
