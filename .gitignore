@@ -1,0 +1,14 @@
+# Build output
+bin/
+target/
+out/
+*.class
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Local env
+.env
